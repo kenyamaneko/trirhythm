@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>タップ時刻の精度の測定</title>
+<style>body{font-family:sans-serif;margin:2rem;max-width:56rem;line-height:1.7}table{border-collapse:collapse}th,td{border:1px solid #ccc;padding:.3rem .6rem;text-align:left}th{background:#f3f3f3}</style></head>
+<body>
+<h1>タップ時刻の精度の測定</h1>
+
+<h2>目的</h2>
+<p>React Native が渡すタップ時刻の刻みを調べる。</p>
+
+<h2>測定の条件</h2>
+<ul>
+<li>機種: iPhone 17、Pixel 10a (Android 16)</li>
+<li>React Native 0.83.10、音の再生は react-native-audio-api 1.0.2</li>
+<li>測定用の画面を 2 つ作り、実機の Release 構成で測った。</li>
+<li>左右の同時タップの画面: 画面を左右に分け、両手で同時に叩く。左右のタップの時刻差と、指を動かしたときのイベント間隔を集計する。</li>
+<li>クリックに合わせる画面: BPM 100 のビープ音に合わせて、慣らし 4 拍のあとに 16 拍をジャストで叩く。ビープ音の時刻とタップ時刻のズレを集計する。</li>
+</ul>
+
+<h2>結論</h2>
+<ul>
+<li>iPhone 17 の時刻の刻みは、約 4.17ms (240 分の 1 秒) である。</li>
+<li>Pixel 10a の時刻の刻みは、1ms である。</li>
+</ul>
+
+<h2>iPhone 17 の左右の同時タップ</h2>
+<p>画面に出た時刻の差を、4.17ms で割った値を示す。</p>
+<table>
+<thead><tr><th>項目</th><th>値 (ms)</th><th>4.17 で割った値</th></tr></thead>
+<tbody>
+<tr><td>左右のタップの時刻差</td><td>8.3</td><td>2</td></tr>
+<tr><td>左右のタップの時刻差</td><td>16.7</td><td>4</td></tr>
+<tr><td>左右のタップの時刻差</td><td>25</td><td>6</td></tr>
+<tr><td>指を動かしたときのイベント間隔</td><td>12.5</td><td>3</td></tr>
+<tr><td>指を動かしたときのイベント間隔</td><td>16.7</td><td>4</td></tr>
+<tr><td>指を動かしたときのイベント間隔</td><td>45.8</td><td>11</td></tr>
+<tr><td>指を動かしたときのイベント間隔</td><td>50</td><td>12</td></tr>
+</tbody></table>
+<ul>
+<li>すべての値が、4.17 の整数倍になっている。</li>
+<li>イベント間隔の種類は 4 つだけだった。</li>
+</ul>
+
+<h2>iPhone 17 の誤差の大きさ</h2>
+<p>刻みが 4.17ms なら、時刻の丸めによる誤差は最大でも約 2ms である。この誤差は、PERFECT の判定幅 ±30ms の 15 分の 1 以下である。</p>
+
+<h2>Pixel 10a の左右の同時タップ</h2>
+<ul>
+<li>左 30 回・右 30 回と数えられ、左右の時刻差が取れた組は 30 組だった。</li>
+<li>左右の時刻差の値は、4・5・8・9・12・13・17・20・25・28 ms で、どれも 1ms 単位である。</li>
+<li>指を動かしたときのイベント間隔の値は、3・4・5・6・7・8・9・11・12・14 ms で、どれも 1ms 単位である。</li>
+<li>左右の時刻差が 0ms の組が 8 組あった。</li>
+<li>Android の React Native は、2 本目の指のタッチを、最初の指が触れた側に届ける。左右はタッチごとの座標で決める必要がある。</li>
+</ul>
+
+<h2>クリックに合わせた測定</h2>
+<table>
+<thead><tr><th>機種</th><th>測定</th><th>補正値になる中央値 (ms)</th><th>ばらつき (標準偏差、ms)</th></tr></thead>
+<tbody>
+<tr><td>iPhone 17</td><td>1 回目</td><td>-16.1</td><td>29.9</td></tr>
+<tr><td>iPhone 17</td><td>2 回目</td><td>+5.2</td><td>20.9</td></tr>
+<tr><td>Pixel 10a</td><td>1 回目</td><td>-14.2</td><td>15.4</td></tr>
+<tr><td>Pixel 10a</td><td>2 回目</td><td>-26.8</td><td>25.5</td></tr>
+</tbody></table>
+<ul>
+<li>中央値は、iPhone 17 で約 21ms、Pixel 10a で約 13ms、測定ごとに動いた。</li>
+<li>叩き方の違いが混ざるため、この測定は、アプリ側の精度の評価には使えない。</li>
+</ul>
+
+<h2>未確認のこと</h2>
+<ul>
+<li>iPhone 17 と Pixel 10a 以外の機種は、測定していない。</li>
+<li>Unity で同じ時刻が取れるかは、確認していない。</li>
+</ul>
+</body></html>

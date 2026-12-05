@@ -1,0 +1,350 @@
+[
+  {
+    "id": "quarterNote",
+    "name": "4分音符",
+    "part": "evenPart",
+    "maxBpm": 210,
+    "notes": [
+      {
+        "beat": 0,
+        "tickInBeat": 0,
+        "tripletOrder": null,
+        "isRest": false
+      },
+      {
+        "beat": 1,
+        "tickInBeat": 0,
+        "tripletOrder": null,
+        "isRest": false
+      },
+      {
+        "beat": 2,
+        "tickInBeat": 0,
+        "tripletOrder": null,
+        "isRest": false
+      },
+      {
+        "beat": 3,
+        "tickInBeat": 0,
+        "tripletOrder": null,
+        "isRest": false
+      }
+    ]
+  },
+  {
+    "id": "eighthNote",
+    "name": "8分音符",
+    "part": "evenPart",
+    "maxBpm": 210,
+    "notes": [
+      {
+        "beat": 0,
+        "tickInBeat": 0,
+        "tripletOrder": null,
+        "isRest": false
+      },
+      {
+        "beat": 0,
+        "tickInBeat": 6,
+        "tripletOrder": null,
+        "isRest": false
+      },
+      {
+        "beat": 1,
+        "tickInBeat": 0,
+        "tripletOrder": null,
+        "isRest": false
+      },
+      {
+        "beat": 1,
+        "tickInBeat": 6,
+        "tripletOrder": null,
+        "isRest": false
+      },
+      {
+        "beat": 2,
+        "tickInBeat": 0,
+        "tripletOrder": null,
+        "isRest": false
+      },
+      {
+        "beat": 2,
+        "tickInBeat": 6,
+        "tripletOrder": null,
+        "isRest": false
+      },
+      {
+        "beat": 3,
+        "tickInBeat": 0,
+        "tripletOrder": null,
+        "isRest": false
+      },
+      {
+        "beat": 3,
+        "tickInBeat": 6,
+        "tripletOrder": null,
+        "isRest": false
+      }
+    ]
+  },
+  {
+    "id": "eighthNoteWithRest",
+    "name": "8分音符（休符あり）",
+    "part": "evenPart",
+    "maxBpm": 210,
+    "notes": [
+      {
+        "beat": 0,
+        "tickInBeat": 0,
+        "tripletOrder": null,
+        "isRest": true
+      },
+      {
+        "beat": 0,
+        "tickInBeat": 6,
+        "tripletOrder": null,
+        "isRest": false
+      },
+      {
+        "beat": 1,
+        "tickInBeat": 0,
+        "tripletOrder": null,
+        "isRest": true
+      },
+      {
+        "beat": 1,
+        "tickInBeat": 6,
+        "tripletOrder": null,
+        "isRest": false
+      },
+      {
+        "beat": 2,
+        "tickInBeat": 0,
+        "tripletOrder": null,
+        "isRest": true
+      },
+      {
+        "beat": 2,
+        "tickInBeat": 6,
+        "tripletOrder": null,
+        "isRest": false
+      },
+      {
+        "beat": 3,
+        "tickInBeat": 0,
+        "tripletOrder": null,
+        "isRest": true
+      },
+      {
+        "beat": 3,
+        "tickInBeat": 6,
+        "tripletOrder": null,
+        "isRest": false
+      }
+    ]
+  },
+  {
+    "id": "oneBeatTriplet",
+    "name": "1拍3連",
+    "part": "tripletPart",
+    "maxBpm": 149,
+    "notes": [
+      {
+        "beat": 0,
+        "tickInBeat": 0,
+        "tripletOrder": 1,
+        "isRest": false
+      },
+      {
+        "beat": 0,
+        "tickInBeat": 4,
+        "tripletOrder": 2,
+        "isRest": false
+      },
+      {
+        "beat": 0,
+        "tickInBeat": 8,
+        "tripletOrder": 3,
+        "isRest": false
+      },
+      {
+        "beat": 1,
+        "tickInBeat": 0,
+        "tripletOrder": 1,
+        "isRest": false
+      },
+      {
+        "beat": 1,
+        "tickInBeat": 4,
+        "tripletOrder": 2,
+        "isRest": false
+      },
+      {
+        "beat": 1,
+        "tickInBeat": 8,
+        "tripletOrder": 3,
+        "isRest": false
+      },
+      {
+        "beat": 2,
+        "tickInBeat": 0,
+        "tripletOrder": 1,
+        "isRest": false
+      },
+      {
+        "beat": 2,
+        "tickInBeat": 4,
+        "tripletOrder": 2,
+        "isRest": false
+      },
+      {
+        "beat": 2,
+        "tickInBeat": 8,
+        "tripletOrder": 3,
+        "isRest": false
+      },
+      {
+        "beat": 3,
+        "tickInBeat": 0,
+        "tripletOrder": 1,
+        "isRest": false
+      },
+      {
+        "beat": 3,
+        "tickInBeat": 4,
+        "tripletOrder": 2,
+        "isRest": false
+      },
+      {
+        "beat": 3,
+        "tickInBeat": 8,
+        "tripletOrder": 3,
+        "isRest": false
+      }
+    ]
+  },
+  {
+    "id": "twoBeatTriplet",
+    "name": "2拍3連",
+    "part": "tripletPart",
+    "maxBpm": 210,
+    "notes": [
+      {
+        "beat": 0,
+        "tickInBeat": 0,
+        "tripletOrder": 1,
+        "isRest": false
+      },
+      {
+        "beat": 0,
+        "tickInBeat": 8,
+        "tripletOrder": 2,
+        "isRest": false
+      },
+      {
+        "beat": 1,
+        "tickInBeat": 4,
+        "tripletOrder": 3,
+        "isRest": false
+      },
+      {
+        "beat": 2,
+        "tickInBeat": 0,
+        "tripletOrder": 1,
+        "isRest": false
+      },
+      {
+        "beat": 2,
+        "tickInBeat": 8,
+        "tripletOrder": 2,
+        "isRest": false
+      },
+      {
+        "beat": 3,
+        "tickInBeat": 4,
+        "tripletOrder": 3,
+        "isRest": false
+      }
+    ]
+  },
+  {
+    "id": "oneBeatTripletWithRest",
+    "name": "1拍3連（休符あり）",
+    "part": "tripletPart",
+    "maxBpm": 149,
+    "notes": [
+      {
+        "beat": 0,
+        "tickInBeat": 0,
+        "tripletOrder": 1,
+        "isRest": true
+      },
+      {
+        "beat": 0,
+        "tickInBeat": 4,
+        "tripletOrder": 2,
+        "isRest": false
+      },
+      {
+        "beat": 0,
+        "tickInBeat": 8,
+        "tripletOrder": 3,
+        "isRest": false
+      },
+      {
+        "beat": 1,
+        "tickInBeat": 0,
+        "tripletOrder": 1,
+        "isRest": true
+      },
+      {
+        "beat": 1,
+        "tickInBeat": 4,
+        "tripletOrder": 2,
+        "isRest": false
+      },
+      {
+        "beat": 1,
+        "tickInBeat": 8,
+        "tripletOrder": 3,
+        "isRest": false
+      },
+      {
+        "beat": 2,
+        "tickInBeat": 0,
+        "tripletOrder": 1,
+        "isRest": true
+      },
+      {
+        "beat": 2,
+        "tickInBeat": 4,
+        "tripletOrder": 2,
+        "isRest": false
+      },
+      {
+        "beat": 2,
+        "tickInBeat": 8,
+        "tripletOrder": 3,
+        "isRest": false
+      },
+      {
+        "beat": 3,
+        "tickInBeat": 0,
+        "tripletOrder": 1,
+        "isRest": true
+      },
+      {
+        "beat": 3,
+        "tickInBeat": 4,
+        "tripletOrder": 2,
+        "isRest": false
+      },
+      {
+        "beat": 3,
+        "tickInBeat": 8,
+        "tripletOrder": 3,
+        "isRest": false
+      }
+    ]
+  }
+]

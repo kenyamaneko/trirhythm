@@ -1,0 +1,5 @@
+# Ubicloud のランナーのラベルは GitHub 標準ではないため、actionlint に自己ホスト相当のラベルとして知らせる
+self-hosted-runner:
+  labels:
+    - ubicloud-standard-2
+    - ubicloud-standard-4

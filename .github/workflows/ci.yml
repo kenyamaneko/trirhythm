@@ -1,0 +1,243 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - '**.md'
+      - 'docs/**'
+      - 'rules/**'
+  pull_request:
+    branches: [main]
+
+concurrency:
+  # 後のプッシュがコメントだけの変更のときに、先のプッシュの実行が取り消されて変更がテストされないままになるのを避けるため、プッシュはコミットごとに別のグループにする
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.sha || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  changes:
+    name: Detect code change
+    # トリガーの対象外パスの指定でワークフローを止めると必須のステータスチェックが報告されずマージできないままになるため、ここで変更を判定してジョブをスキップさせる
+    runs-on: ubicloud-standard-2
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.detect.outputs.changed }}
+      code_or_comment: ${{ steps.detect-code-or-comment.outputs.changed }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect code or comment change
+        # lint はコメントも検査するため、コメントだけの変更を除かない判定を別に出す
+        id: detect-code-or-comment
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          base="${PR_BASE_SHA:-$PUSH_BEFORE_SHA}"
+          if [ -z "$base" ] || ! git cat-file -e "$base" 2>/dev/null; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          changed_files=$(git diff --name-only "$base" HEAD -- . ':(exclude)**.md' ':(exclude)docs/**' ':(exclude)rules/**')
+          if [ -n "$changed_files" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Checkout keyandnotes-tools
+        uses: actions/checkout@v4
+        with:
+          repository: kenyamaneko/keyandnotes-tools
+          ref: v1.3.0
+          path: tools
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Install change detection dependencies
+        run: pip install -r tools/requirements.txt
+
+      - name: Detect code change
+        id: detect
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          PYTHONPATH=tools python -m change_detection \
+            --pull-request-base "$PR_BASE_SHA" --pushed-before "$PUSH_BEFORE_SHA" \
+            --head HEAD --output-file "$GITHUB_OUTPUT"
+
+  lint:
+    name: Lint
+    needs: changes
+    # 依存するジョブの失敗でスキップされたジョブは必須のステータスチェックの合格扱いになるため、変更判定が失敗したときもこのジョブを実行して失敗させる
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code_or_comment == 'true') }}
+    runs-on: ubicloud-standard-2
+    timeout-minutes: 10
+
+    steps:
+      - name: Fail when change detection failed
+        if: needs.changes.result != 'success'
+        run: |
+          echo '::error::Detect code change ジョブが成功していない。そのジョブのログを確認して再実行する'
+          exit 1
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Run TypeScript type check
+        run: npm run typecheck
+
+  test:
+    name: Test
+    needs: changes
+    # 依存するジョブの失敗でスキップされたジョブは必須のステータスチェックの合格扱いになるため、変更判定が失敗したときもこのジョブを実行して失敗させる
+    if: ${{ !cancelled() && (needs.changes.result != 'success' || needs.changes.outputs.code == 'true') }}
+    runs-on: ubicloud-standard-2
+    timeout-minutes: 15
+
+    steps:
+      - name: Fail when change detection failed
+        if: needs.changes.result != 'success'
+        run: |
+          echo '::error::Detect code change ジョブが成功していない。そのジョブのログを確認して再実行する'
+          exit 1
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test -- --ci --reporters=default --reporters=./jest/caseJunitReporter.js
+
+      - name: Upload JUnit XML
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit
+          path: test-results/junit.xml
+          retention-days: 1
+
+  test-case-catalog:
+    name: Test Case Catalog
+    needs: [changes, lint, test]
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubicloud-standard-2
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Checkout keyandnotes-tools
+        uses: actions/checkout@v4
+        with:
+          repository: kenyamaneko/keyandnotes-tools
+          ref: v1.3.0
+          path: tools
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Build catalog CSS
+        working-directory: tools
+        run: |
+          npm ci
+          npm run build:css
+
+      - name: Download JUnit XML
+        uses: actions/download-artifact@v4
+        with:
+          name: junit
+          path: test-results
+
+      - name: Build catalog config
+        run: |
+          jq --arg commit "$GITHUB_SHA" --arg css "tools/test_case_catalog/test_case_catalog.css" \
+            '. + {commit: $commit, css: $css, results: [
+              {language: "TypeScript", path: "test-results/junit.xml"}
+            ]}' \
+            docs/test-case-catalog.base.json > catalog.json
+
+      - name: Generate test case catalog
+        run: |
+          mkdir -p catalog
+          python tools/test_case_catalog/generate_test_case_catalog.py --config catalog.json > catalog/index.html
+
+      - name: Upload test case catalog
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-case-catalog
+          path: catalog/index.html
+          retention-days: 7
+
+  publish-test-case-catalog:
+    name: Publish Test Case Catalog
+    needs: test-case-catalog
+    if: github.event_name == 'push'
+    # main へのプッシュの実行は並んで動き、GitHub Pages へのデプロイが重なると失敗するため、公開は 1 つずつにする
+    concurrency:
+      group: publish-test-case-catalog
+      cancel-in-progress: false
+    runs-on: ubicloud-standard-2
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Download test case catalog
+        uses: actions/download-artifact@v4
+        with:
+          name: test-case-catalog
+          path: _site
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

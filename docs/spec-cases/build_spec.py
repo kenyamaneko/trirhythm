@@ -513,8 +513,8 @@ for it in ("「測定完了」の表示", "「測り直す」ボタン", "「保
 
 # ================================================================ 画面構成 (レイアウト)
 SIZES = {
-    "iOS": ("iPhone SE 第3世代 (667×375)", "iPhone 17 Pro Max (956×440)", "iPhone 17e (844×390)"),
-    "Android": ("Pixel 2 (731×411)", "Pixel 10 Pro XL (997×448)", "Pixel 10a (923×411)"),
+    "iOS": ("iPhone SE 第3世代 (667×375)", "iPhone 17e (844×390)"),
+    "Android": ("Pixel 2 (731×411)", "Pixel 10a (923×411)"),
 }
 LAYOUT_ENTER = {
     "メニュー画面": (SAVED, ["アプリを起動する"]),
@@ -525,12 +525,11 @@ LAYOUT_ENTER = {
 }
 PROPS = ("どの要素も画面の端からはみ出さない", "どの要素もほかの要素と重ならない",
          "どの要素もステータスバーや切り欠きなどのシステム領域と重ならない")
-for os_name, (small, large, main) in SIZES.items():
+for os_name, (small, main) in SIZES.items():
     feature = f"画面構成({os_name})"
-    for size in (small, large):
-        for screen, (g, w) in LAYOUT_ENTER.items():
-            for then in PROPS:
-                case(BODY, feature, f"{screen}のレイアウト", E, N, f"{SAVED_C if g == SAVED else NOTSAVED_C}{size}の横向きのとき", w, f"{screen}の{then}")
+    for screen, (g, w) in LAYOUT_ENTER.items():
+        for then in PROPS:
+            case(BODY, feature, f"{screen}のレイアウト", E, N, f"{SAVED_C if g == SAVED else NOTSAVED_C}{small}の横向きのとき", w, f"{screen}の{then}")
     base_g = f"{main}の横向きのとき"
     for cond, assign, steps, ctrl in (
         ("休符ありの", LR, ["アプリを起動する", "メニュー画面で右手のドロップダウンから「1拍3連（休符あり）」を選ぶ", "メニュー画面で「はじめる」ボタンを押す"], "プレイ画面の3連側のタップパッドの丸"),

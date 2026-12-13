@@ -17,10 +17,6 @@ const IOS_SIMULATORS = {
     type: 'iPhone SE (3rd generation)',
     tests: ['e2e/screenLayout/iosIphoneSe3rd.test.ts'],
   },
-  'iphone-17-pro-max': {
-    type: 'iPhone 17 Pro Max',
-    tests: ['e2e/screenLayout/iosIphone17ProMax.test.ts'],
-  },
 };
 const ANDROID_EMULATORS = {
   'pixel-10a': {
@@ -30,10 +26,6 @@ const ANDROID_EMULATORS = {
   'pixel-2': {
     avdName: 'Urahack_Pixel2_API_36',
     tests: ['e2e/screenLayout/androidPixel2.test.ts'],
-  },
-  'pixel-10-pro-xl': {
-    avdName: 'Urahack_Pixel10ProXL_API_36',
-    tests: ['e2e/screenLayout/androidPixel10ProXl.test.ts'],
   },
 };
 

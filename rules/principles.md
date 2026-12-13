@@ -32,4 +32,3 @@
 - 画面は横向きで使う
 - 最も多く使われると想定する画面の大きさ: iOS は iPhone 17e (844×390)、Android は Pixel 10a (923×411)
 - 最小の画面の大きさ: iOS は iPhone SE 第3世代 (667×375)、Android は Pixel 2 (731×411)
-- 最大の画面の大きさ: iOS は iPhone 17 Pro Max (956×440)、Android は Pixel 10 Pro XL (997×448)

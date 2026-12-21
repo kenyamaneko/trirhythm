@@ -22,13 +22,11 @@ function toProperty(name, value) {
 }
 
 function toProperties(items) {
-  const steps = items.steps.flatMap((step) => [
+  return items.steps.flatMap((step) => [
     ...(step.Given === undefined ? [] : [toProperty('Given', step.Given)]),
     ...step.When.map((operation) => toProperty('When', operation)),
     toProperty('Then', step.Then),
   ]);
-  const viewpoints = (items.観点 ?? []).map((viewpoint) => toProperty('観点', viewpoint));
-  return [toProperty('種別', items.種別), toProperty('正常異常', items.正常異常), ...viewpoints, ...steps];
 }
 
 function toTestCase(testResult, assertion, items, rootDir) {

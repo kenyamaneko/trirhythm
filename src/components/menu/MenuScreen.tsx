@@ -95,7 +95,7 @@ export function MenuScreen({
   }
 
   return (
-    <ScreenFrame testID="menu-screen">
+    <ScreenFrame>
       <View style={styles.settingsRow}>
         <Pressable
           accessibilityRole="button"

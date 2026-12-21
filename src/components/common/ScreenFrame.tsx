@@ -6,16 +6,14 @@ import { useThemedStyles } from '../../hooks/useThemedStyles';
 
 type ScreenFrameProps = {
   children: ReactNode;
-  testID: string;
 };
 
 /** ステータスバーや切り欠きなどのシステム領域を避けて、内容を置く */
-export function ScreenFrame({ children, testID }: ScreenFrameProps) {
+export function ScreenFrame({ children }: ScreenFrameProps) {
   const styles = useThemedStyles(createStyles);
   const insets = useSafeAreaInsets();
   return (
     <View
-      testID={testID}
       style={[
         styles.frame,
         {

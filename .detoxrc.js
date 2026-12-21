@@ -1,35 +1,17 @@
-// ポート番号は、プロダクトのポート番号の範囲 (12000–12099) の中から選ぶ。Metro (既定 12000) とは別の番号にする。
-const IOS_SESSION_PORT = 12010;
-const ANDROID_SESSION_PORT = 12020;
+// 端末の識別子とセッションのポートは、scripts/withE2eDevice.cjs が実行のたびに用意し、環境変数で渡す。
+// ポートは、プロダクトのポート番号の範囲 (12000–12099) の中から選ぶ。
 
 // 端末は、ここに名前を足すと configurations に増える。名前は `detox test -c <名前>` で選ぶ。
-// tests は、その端末で動かすテストのファイル。画面の大きさごとのケースは、Given の機種でだけ動かす。
-const FUNCTIONAL_TESTS = [
-  'e2e/highScore.test.ts',
-  'e2e/timingCorrection.test.ts',
-];
+const E2E_TESTS = ['e2e/scenario.test.ts', 'e2e/recovery.test.ts'];
 const IOS_SIMULATORS = {
-  'iphone-17e': {
-    type: 'iPhone 17e',
-    tests: [...FUNCTIONAL_TESTS, 'e2e/screenLayout/iosIphone17e.test.ts'],
-  },
-  'iphone-se-3rd': {
-    type: 'iPhone SE (3rd generation)',
-    tests: ['e2e/screenLayout/iosIphoneSe3rd.test.ts'],
-  },
+  'iphone-17e': { tests: E2E_TESTS },
 };
 const ANDROID_EMULATORS = {
-  'pixel-10a': {
-    avdName: 'Urahack_Pixel10a_API_36',
-    tests: [...FUNCTIONAL_TESTS, 'e2e/screenLayout/androidPixel10a.test.ts'],
-  },
-  'pixel-2': {
-    avdName: 'Urahack_Pixel2_API_36',
-    tests: ['e2e/screenLayout/androidPixel2.test.ts'],
-  },
+  'pixel-10a': { tests: E2E_TESTS },
 };
 
-function session(port) {
+function session() {
+  const port = process.env.E2E_SESSION_PORT;
   return {
     autoStart: true,
     server: `ws://localhost:${port}`,
@@ -43,7 +25,7 @@ const iosConfigurations = Object.fromEntries(
     {
       device: `simulator.${name}`,
       app: 'ios.release',
-      session: session(IOS_SESSION_PORT),
+      session: session(),
       testRunner: { args: { _: tests } },
     },
   ]),
@@ -55,23 +37,26 @@ const androidConfigurations = Object.fromEntries(
     {
       device: `emulator.${name}`,
       app: 'android.e2e',
-      session: session(ANDROID_SESSION_PORT),
+      session: session(),
       testRunner: { args: { _: tests } },
     },
   ]),
 );
 
 const iosDevices = Object.fromEntries(
-  Object.entries(IOS_SIMULATORS).map(([name, { type }]) => [
+  Object.keys(IOS_SIMULATORS).map(name => [
     `simulator.${name}`,
-    { type: 'ios.simulator', device: { type } },
+    { type: 'ios.simulator', device: { id: process.env.E2E_IOS_UDID } },
   ]),
 );
 
 const androidDevices = Object.fromEntries(
-  Object.entries(ANDROID_EMULATORS).map(([name, { avdName }]) => [
+  Object.keys(ANDROID_EMULATORS).map(name => [
     `emulator.${name}`,
-    { type: 'android.emulator', device: { avdName } },
+    {
+      type: 'android.attached',
+      device: { adbName: process.env.E2E_ANDROID_ADB_NAME },
+    },
   ]),
 );
 

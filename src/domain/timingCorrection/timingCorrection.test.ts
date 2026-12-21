@@ -1,141 +1,171 @@
 import { defineCase } from '../../test/defineCase';
-import { calculateCorrection } from './timingCorrection';
+import {
+  CorrectionResult,
+  calculateCorrection,
+  createCalibrationClickTimes,
+} from './timingCorrection';
 
-const CLICK_INTERVAL_MS = 600;
-const WARM_UP_CLICK_COUNT = 4;
+describe('[タイミング補正]補正値の計算', () => {
+  const clickTimesMs = createCalibrationClickTimes();
 
-function warmUpTaps(deviationsMs: readonly number[]): number[] {
-  return deviationsMs.map(
-    (deviationMs, index) => index * CLICK_INTERVAL_MS + deviationMs,
-  );
-}
+  function createTapTimeOnClick(beat: number, deviationMs: number): number {
+    return clickTimesMs[beat - 1] + deviationMs;
+  }
 
-function measurementTaps(deviationsMs: readonly number[]): number[] {
-  return deviationsMs.map(
-    (deviationMs, index) =>
-      (WARM_UP_CLICK_COUNT + index) * CLICK_INTERVAL_MS + deviationMs,
-  );
-}
+  function createTapTimesOnClicksFrom(
+    firstBeat: number,
+    deviationsMs: readonly number[],
+  ): number[] {
+    return deviationsMs.map((deviationMs, index) =>
+      createTapTimeOnClick(firstBeat + index, deviationMs),
+    );
+  }
 
-function times(deviationMs: number, count: number): number[] {
-  return Array<number>(count).fill(deviationMs);
-}
+  const sevenZeroDeviations = [0, 0, 0, 0, 0, 0, 0];
 
-describe('[本体:タイミング補正]補正値の計算', () => {
   defineCase(
     {
-      種別: '単体テスト',
-      正常異常: '正常系',
       steps: [
         {
           When: [
-            '慣らしの4拍のズレが +100・+80・+60・+40ms、測定の16拍のズレが +10・+14・+18・+20・+22・+23・+24・+24・+24・+25・+26・+28・+30・+32・+34・+38ms のタップから、補正値を求める',
+            '5拍目から13拍目のクリックに、順にズレ -50 ms・-20 ms・+10 ms・+20 ms・+30 ms・+40 ms・+50 ms・+60 ms・+90 ms のタップをして、補正値を計算する',
           ],
-          Then: '補正値は +24ms になる',
+          Then: '補正値は +30 ms になる',
         },
       ],
     },
     () => {
-      const taps = [
-        ...warmUpTaps([100, 80, 60, 40]),
-        ...measurementTaps([
-          10, 14, 18, 20, 22, 23, 24, 24, 24, 25, 26, 28, 30, 32, 34, 38,
-        ]),
-      ];
-      expect(calculateCorrection(taps)).toEqual({
-        kind: 'measured',
-        correctionOffsetMs: 24,
-      });
-    },
-  );
-});
+      const tapTimesMs = createTapTimesOnClicksFrom(
+        5,
+        [-50, -20, 10, 20, 30, 40, 50, 60, 90],
+      );
 
-describe('[本体:タイミング補正]測定の成立', () => {
-  defineCase(
-    {
-      種別: '単体テスト',
-      正常異常: '正常系',
-      観点: ['境界値'],
-      steps: [
-        {
-          When: [
-            '測定の16拍のうち、8拍だけをズレ +24ms でタップしたタップから、補正値を求める',
-          ],
-          Then: '補正値は +24ms になる',
-        },
-      ],
-    },
-    () => {
-      expect(calculateCorrection(measurementTaps(times(24, 8)))).toEqual({
+      expect(calculateCorrection(tapTimesMs)).toEqual({
         kind: 'measured',
-        correctionOffsetMs: 24,
+        correctionOffsetMs: 30,
       });
     },
   );
 
   defineCase(
     {
-      種別: '単体テスト',
-      正常異常: '異常系',
-      観点: ['境界値'],
       steps: [
         {
           When: [
-            '測定の16拍のうち、7拍だけをズレ +24ms でタップしたタップから、補正値を求める',
+            '13拍目から20拍目のクリックに、順にズレ +10 ms・+20 ms・+20 ms・+20 ms・+40 ms・+50 ms・+60 ms・+70 ms のタップをして、補正値を計算する',
           ],
-          Then: '測り直しになる',
+          Then: '補正値は +30 ms になる',
         },
       ],
     },
     () => {
-      expect(calculateCorrection(measurementTaps(times(24, 7)))).toEqual({
+      const tapTimesMs = createTapTimesOnClicksFrom(
+        13,
+        [10, 20, 20, 20, 40, 50, 60, 70],
+      );
+
+      expect(calculateCorrection(tapTimesMs)).toEqual({
+        kind: 'measured',
+        correctionOffsetMs: 30,
+      });
+    },
+  );
+
+  defineCase(
+    {
+      steps: [
+        {
+          When: [
+            '5拍目から11拍目のクリックに、ズレ 0 ms のタップを1回ずつして、補正値を計算する',
+          ],
+          Then: '有効なタップが足りず、補正値は求まらない',
+        },
+      ],
+    },
+    () => {
+      const tapTimesMs = createTapTimesOnClicksFrom(5, sevenZeroDeviations);
+
+      expect(calculateCorrection(tapTimesMs)).toEqual({
         kind: 'insufficientTaps',
       });
     },
   );
-});
 
-describe('[本体:タイミング補正]有効なタップの範囲', () => {
   defineCase(
     {
-      種別: '単体テスト',
-      正常異常: '正常系',
-      観点: ['境界値'],
       steps: [
         {
           When: [
-            '測定の16拍のうち、8拍をズレ +100ms、8拍をズレ +101ms でタップしたタップから、補正値を求める',
+            '5拍目から11拍目のクリックにズレ 0 ms のタップを1回ずつ、4拍目のクリックにズレ 0 ms のタップを1回して、補正値を計算する',
           ],
-          Then: '補正値は +100ms になる',
+          Then: '有効なタップが足りず、補正値は求まらない',
         },
       ],
     },
     () => {
-      const taps = measurementTaps([...times(100, 8), ...times(101, 8)]);
-      expect(calculateCorrection(taps)).toEqual({
-        kind: 'measured',
-        correctionOffsetMs: 100,
+      const tapTimesMs = [
+        createTapTimeOnClick(4, 0),
+        ...createTapTimesOnClicksFrom(5, sevenZeroDeviations),
+      ];
+
+      expect(calculateCorrection(tapTimesMs)).toEqual({
+        kind: 'insufficientTaps',
       });
     },
   );
 
-  defineCase(
+  const rows: readonly {
+    deviationLabel: string;
+    deviationMs: number;
+    outcome: string;
+    result: CorrectionResult;
+  }[] = [
     {
-      種別: '単体テスト',
-      正常異常: '異常系',
-      観点: ['境界値'],
-      steps: [
-        {
-          When: [
-            '測定の16拍のうち、7拍をズレ +100ms、9拍をズレ +101ms でタップしたタップから、補正値を求める',
-          ],
-          Then: '測り直しになる',
-        },
-      ],
+      deviationLabel: '+100 ms',
+      deviationMs: 100,
+      outcome: '補正値は 0 ms になる',
+      result: { kind: 'measured', correctionOffsetMs: 0 },
     },
-    () => {
-      const taps = measurementTaps([...times(100, 7), ...times(101, 9)]);
-      expect(calculateCorrection(taps)).toEqual({ kind: 'insufficientTaps' });
+    {
+      deviationLabel: '-100 ms',
+      deviationMs: -100,
+      outcome: '補正値は 0 ms になる',
+      result: { kind: 'measured', correctionOffsetMs: 0 },
     },
-  );
+    {
+      deviationLabel: '+101 ms',
+      deviationMs: 101,
+      outcome: '有効なタップが足りず、補正値は求まらない',
+      result: { kind: 'insufficientTaps' },
+    },
+    {
+      deviationLabel: '-101 ms',
+      deviationMs: -101,
+      outcome: '有効なタップが足りず、補正値は求まらない',
+      result: { kind: 'insufficientTaps' },
+    },
+  ];
+
+  for (const { deviationLabel, deviationMs, outcome, result } of rows) {
+    defineCase(
+      {
+        steps: [
+          {
+            When: [
+              `5拍目から11拍目のクリックにズレ 0 ms のタップを1回ずつ、12拍目のクリックにズレ ${deviationLabel} のタップを1回して、補正値を計算する`,
+            ],
+            Then: outcome,
+          },
+        ],
+      },
+      () => {
+        const tapTimesMs = [
+          ...createTapTimesOnClicksFrom(5, sevenZeroDeviations),
+          createTapTimeOnClick(12, deviationMs),
+        ];
+
+        expect(calculateCorrection(tapTimesMs)).toEqual(result);
+      },
+    );
+  }
 });

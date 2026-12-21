@@ -8,6 +8,8 @@ import {
 import { useThemedStyles } from '../../hooks/useThemedStyles';
 import { AppText } from './AppText';
 
+const DISABLED_BUTTON_TEST_ID = 'disabledButton';
+
 type AppButtonProps = {
   /** 画面に表示する文字。スクリーンリーダーでの名前にもなる */
   label: string;
@@ -34,6 +36,8 @@ export function AppButton({
       accessibilityRole={role}
       accessibilityLabel={label}
       accessibilityState={{ disabled: isDisabled }}
+      // Android の Detox は、押せない状態をアクセシビリティの状態から読めないため、押せないボタンにだけ識別子を付ける
+      testID={isDisabled ? DISABLED_BUTTON_TEST_ID : undefined}
       disabled={isDisabled}
       onPress={onPress}
       style={[

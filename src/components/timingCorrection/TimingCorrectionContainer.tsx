@@ -36,12 +36,16 @@ export function TimingCorrectionContainer({
       canGoBack={canGoBack}
       onBack={onBack}
       onStartMeasurement={() => {
-        session.startMeasurement().catch(reportFailure);
+        session
+          .startMeasurement()
+          .catch(error => reportFailure('startMeasurement', error));
       }}
       onTap={session.recordTap}
       onDiscardMeasurement={session.discardMeasurement}
       onSave={() => {
-        session.saveCorrection().then(onSaved).catch(reportFailure);
+        session
+          .saveCorrection()
+          .then(onSaved, error => reportFailure('saveCorrection', error));
       }}
     />
   );

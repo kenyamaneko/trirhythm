@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Colors, FONT_SIZES, SPACING } from '../constants/theme';
+import { StyleSheet, View } from 'react-native';
+import { Colors } from '../constants/theme';
 import { useThemedStyles } from '../hooks/useThemedStyles';
 import { HighScores } from '../domain/highScore/highScore';
 import { useBackRequest } from '../hooks/useBackRequest';
@@ -8,6 +8,7 @@ import { Ports } from '../port/ports';
 import {
   AppEnvironment,
   AppEnvironmentProvider,
+  Operation,
   useAppEnvironment,
 } from '../state/appEnvironment';
 import { Screen } from '../state/screen';
@@ -24,7 +25,7 @@ import {
 } from '../usecase/menu';
 import { StartupData } from '../usecase/startup';
 import { assertNever } from '../utils/assertNever';
-import { AppText } from './common/AppText';
+import { NoticeDialog } from './common/NoticeDialog';
 import { MenuScreen } from './menu/MenuScreen';
 import { PlayContainer } from './play/PlayContainer';
 import { ResultScreen } from './result/ResultScreen';
@@ -46,8 +47,8 @@ export function AppRoot({ ports, appVersion }: AppRootProps) {
   const [startupData, setStartupData] = useState<StartupData | null>(null);
   const [isFailureShown, setIsFailureShown] = useState(false);
 
-  const reportFailure = useCallback((error: unknown) => {
-    console.error('操作に失敗しました', { error });
+  const reportFailure = useCallback((operation: Operation, error: unknown) => {
+    console.error('操作に失敗しました', { operation, error });
     setIsFailureShown(true);
   }, []);
 
@@ -65,7 +66,7 @@ export function AppRoot({ ports, appVersion }: AppRootProps) {
     environment.usecases
       .loadStartupData()
       .then(setStartupData)
-      .catch(reportFailure);
+      .catch(error => reportFailure('loadStartupData', error));
   }, [environment, reportFailure]);
 
   return (
@@ -74,15 +75,11 @@ export function AppRoot({ ports, appVersion }: AppRootProps) {
         {startupData === null ? null : (
           <AppScreens startupData={startupData} appVersion={appVersion} />
         )}
-        {isFailureShown ? (
-          <Pressable
-            accessibilityRole="alert"
-            onPress={() => setIsFailureShown(false)}
-            style={styles.failure}
-          >
-            <AppText style={styles.failureText}>{FAILURE_MESSAGE}</AppText>
-          </Pressable>
-        ) : null}
+        <NoticeDialog
+          isVisible={isFailureShown}
+          message={FAILURE_MESSAGE}
+          onConfirm={() => setIsFailureShown(false)}
+        />
       </View>
     </AppEnvironmentProvider>
   );
@@ -121,7 +118,9 @@ function AppScreens({ startupData, appVersion }: AppScreensProps) {
 
   function changeVolume(nextVolumePercent: number): void {
     setVolumePercent(nextVolumePercent);
-    usecases.changeVolume(nextVolumePercent).catch(reportFailure);
+    usecases
+      .changeVolume(nextVolumePercent)
+      .catch(error => reportFailure('changeVolume', error));
   }
 
   switch (screen.name) {
@@ -248,7 +247,7 @@ function SettingsScreenContainer({
       onChangeVolume={onChangeVolume}
       onOpenTimingCorrection={onOpenTimingCorrection}
       onOpenLink={url => {
-        usecases.openLink(url).catch(reportFailure);
+        usecases.openLink(url).catch(error => reportFailure('openLink', error));
       }}
     />
   );
@@ -257,16 +256,4 @@ function SettingsScreenContainer({
 const createStyles = (colors: Colors) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.background },
-    failure: {
-      position: 'absolute',
-      left: SPACING.large,
-      right: SPACING.large,
-      bottom: SPACING.small,
-      padding: SPACING.medium,
-      borderRadius: 8,
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.notice,
-    },
-    failureText: { fontSize: FONT_SIZES.body, color: colors.notice },
   });

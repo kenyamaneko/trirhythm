@@ -30,7 +30,7 @@ export function PlayContainer({
   const [session] = useState(() =>
     usecases.createPlaySession(params, {
       onFinished,
-      onFailed: reportFailure,
+      onFailed: error => reportFailure('finishPlay', error),
     }),
   );
   const [demo] = useState(() => usecases.createDemoController());
@@ -81,7 +81,7 @@ export function PlayContainer({
         setIsDemoPlaying(true);
         demo.start(pattern, params.bpm).catch(error => {
           setIsDemoPlaying(false);
-          reportFailure(error);
+          reportFailure('startDemo', error);
         });
       }}
       onStopDemo={() => {
@@ -91,7 +91,7 @@ export function PlayContainer({
       onStart={() => {
         setIsDemoPlaying(false);
         demo.stop();
-        session.start().catch(reportFailure);
+        session.start().catch(error => reportFailure('startPlay', error));
       }}
       onTap={session.recordTap}
     />

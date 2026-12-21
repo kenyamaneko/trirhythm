@@ -1,5 +1,6 @@
 import { by, device, element, waitFor } from 'detox';
 
+// 測定は、クリックの前後 100 ms 以内のタップが8回以上あれば成立するため、200 ms 未満の間隔で120回、連続してタップする
 const MEASUREMENT_TAP_COUNT = 120;
 const LAUNCH_TIMEOUT_MS = 30000;
 const MEASUREMENT_TIMEOUT_MS = 30000;

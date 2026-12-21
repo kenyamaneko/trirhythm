@@ -3,15 +3,15 @@ import { screen, within } from '@testing-library/react-native';
 import { defineCase } from '../test/defineCase';
 import { setUpDeviceStorage } from '../test/deviceBoundary';
 import {
-  expectFailureNotice,
-  expectNoFailureNotice,
+  expectNoticeDialog,
+  expectNoNoticeDialog,
   pressEnabledButton,
   pressLink,
   silenceExpectedLogs,
   tapAllGridsOnTime,
   tapTimingCorrectionClicks,
   setUpFakeTimersForUserEvents,
-  waitForFailureNotice,
+  waitForNoticeDialog,
   waitForMeasurementEnd,
   waitForResultScreen,
 } from '../test/operations';
@@ -37,6 +37,7 @@ describe('[リカバリーテスト]演奏結果の保存の失敗', () => {
             'プレイ画面で「開始」ボタンを押す',
             'プレイ画面の「イーブン（左）」のタップパッドを16個のグリッドに、「3連（右）」のタップパッドを48個のグリッドに、ズレ 0 ms で、グリッドの時刻の順に1回ずつタップする',
             'プレイ画面で演奏が終わるまで待つ',
+            'プレイ画面の通知ダイアログで、「OK」ボタンを押す',
             'プレイ画面で「開始」ボタンを押す',
             'プレイ画面の「イーブン（左）」のタップパッドを16個のグリッドに、「3連（右）」のタップパッドを48個のグリッドに、ズレ 0 ms で、グリッドの時刻の順に1回ずつタップする',
             'プレイ画面で演奏が終わるまで待つ',
@@ -53,7 +54,8 @@ describe('[リカバリーテスト]演奏結果の保存の失敗', () => {
       await pressEnabledButton('はじめる');
       await pressEnabledButton('開始');
       await tapAllGridsOnTime(device);
-      await waitForFailureNotice(device);
+      await waitForNoticeDialog(device);
+      await pressEnabledButton('OK');
       await pressEnabledButton('開始');
       await tapAllGridsOnTime(device);
       await waitForResultScreen(device);
@@ -75,15 +77,16 @@ describe('[リカバリーテスト]演奏結果の保存の失敗', () => {
             'プレイ画面の「イーブン（左）」のタップパッドを16個のグリッドに、「3連（右）」のタップパッドを48個のグリッドに、ズレ 0 ms で、グリッドの時刻の順に1回ずつタップする',
             'プレイ画面で演奏が終わるまで待つ',
           ],
-          Then: 'プレイ画面に「うまくいきませんでした」の通知が表示される',
+          Then: 'プレイ画面に「うまくいきませんでした」を含む通知ダイアログが表示される',
         },
         {
           When: [
+            'プレイ画面の通知ダイアログで、「OK」ボタンを押す',
             'プレイ画面で「開始」ボタンを押す',
             'プレイ画面の「イーブン（左）」のタップパッドを16個のグリッドに、「3連（右）」のタップパッドを48個のグリッドに、ズレ 0 ms で、グリッドの時刻の順に1回ずつタップする',
             'プレイ画面で演奏が終わるまで待つ',
           ],
-          Then: 'リザルト画面に「うまくいきませんでした」の通知は表示されない',
+          Then: 'リザルト画面に、通知ダイアログが表示されない',
         },
       ],
     },
@@ -95,15 +98,16 @@ describe('[リカバリーテスト]演奏結果の保存の失敗', () => {
       await pressEnabledButton('はじめる');
       await pressEnabledButton('開始');
       await tapAllGridsOnTime(device);
-      await waitForFailureNotice(device);
+      await waitForNoticeDialog(device);
 
-      expectFailureNotice('プレイ画面');
+      expectNoticeDialog('プレイ画面');
 
+      await pressEnabledButton('OK');
       await pressEnabledButton('開始');
       await tapAllGridsOnTime(device);
       await waitForResultScreen(device);
 
-      expectNoFailureNotice('リザルト画面');
+      expectNoNoticeDialog('リザルト画面');
     },
   );
 
@@ -119,6 +123,7 @@ describe('[リカバリーテスト]演奏結果の保存の失敗', () => {
             'プレイ画面で「開始」ボタンを押す',
             'プレイ画面の「イーブン（左）」のタップパッドを16個のグリッドに、「3連（右）」のタップパッドを48個のグリッドに、ズレ 0 ms で、グリッドの時刻の順に1回ずつタップする',
             'プレイ画面で演奏が終わるまで待つ',
+            'プレイ画面の通知ダイアログで、「OK」ボタンを押す',
             'プレイ画面で「開始」ボタンを押す',
             'プレイ画面の「イーブン（左）」のタップパッドを16個のグリッドに、「3連（右）」のタップパッドを48個のグリッドに、ズレ 0 ms で、グリッドの時刻の順に1回ずつタップする',
             'プレイ画面で演奏が終わるまで待つ',
@@ -136,7 +141,8 @@ describe('[リカバリーテスト]演奏結果の保存の失敗', () => {
       await pressEnabledButton('はじめる');
       await pressEnabledButton('開始');
       await tapAllGridsOnTime(app.device);
-      await waitForFailureNotice(app.device);
+      await waitForNoticeDialog(app.device);
+      await pressEnabledButton('OK');
       await pressEnabledButton('開始');
       await tapAllGridsOnTime(app.device);
       await waitForResultScreen(app.device);
@@ -159,11 +165,14 @@ describe('[リカバリーテスト]設定の保存の失敗', () => {
             'メニュー画面で設定ボタンを押す',
             '設定画面の音量のスライダーの中央を押す',
           ],
-          Then: '設定画面に「うまくいきませんでした」の通知が表示される',
+          Then: '設定画面に「うまくいきませんでした」を含む通知ダイアログが表示される',
         },
         {
-          When: ['設定画面の音量のスライダーの左端を押す'],
-          Then: '設定画面に「うまくいきませんでした」の通知は表示されない',
+          When: [
+            '設定画面の通知ダイアログで、「OK」ボタンを押す',
+            '設定画面の音量のスライダーの左端を押す',
+          ],
+          Then: '設定画面に、通知ダイアログが表示されない',
         },
         {
           When: ['アプリを開き直す', 'メニュー画面で設定ボタンを押す'],
@@ -179,11 +188,12 @@ describe('[リカバリーテスト]設定の保存の失敗', () => {
       await pressEnabledButton('設定');
       await touchVolumeSlider(50);
 
-      expectFailureNotice('設定画面');
+      expectNoticeDialog('設定画面');
 
+      await pressEnabledButton('OK');
       await touchVolumeSlider(0);
 
-      expectNoFailureNotice('設定画面');
+      expectNoNoticeDialog('設定画面');
 
       await reopenApp(app);
       await pressEnabledButton('設定');
@@ -205,11 +215,14 @@ describe('[リカバリーテスト]設定の保存の失敗', () => {
             'タイミング補正画面で測定が終わるまで待つ',
             'タイミング補正画面で「保存」ボタンを押す',
           ],
-          Then: 'タイミング補正画面に「うまくいきませんでした」の通知が表示される',
+          Then: 'タイミング補正画面に「うまくいきませんでした」を含む通知ダイアログが表示される',
         },
         {
-          When: ['タイミング補正画面で「保存」ボタンを押す'],
-          Then: 'メニュー画面に「うまくいきませんでした」の通知は表示されない',
+          When: [
+            'タイミング補正画面の通知ダイアログで、「OK」ボタンを押す',
+            'タイミング補正画面で「保存」ボタンを押す',
+          ],
+          Then: 'メニュー画面に、通知ダイアログが表示されない',
         },
         {
           When: ['アプリを開き直す', 'メニュー画面で設定ボタンを押す'],
@@ -226,11 +239,12 @@ describe('[リカバリーテスト]設定の保存の失敗', () => {
       await waitForMeasurementEnd(app.device);
       await pressEnabledButton('保存');
 
-      expectFailureNotice('タイミング補正画面');
+      expectNoticeDialog('タイミング補正画面');
 
+      await pressEnabledButton('OK');
       await pressEnabledButton('保存');
 
-      expectNoFailureNotice('メニュー画面');
+      expectNoNoticeDialog('メニュー画面');
 
       await reopenApp(app);
       await pressEnabledButton('設定');
@@ -256,7 +270,7 @@ describe('[リカバリーテスト]音声の初期化の失敗', () => {
             'メニュー画面で「はじめる」ボタンを押す',
             'プレイ画面で「お手本を再生」ボタンを押す',
           ],
-          Then: 'プレイ画面に「うまくいきませんでした」の通知が表示される',
+          Then: 'プレイ画面に「うまくいきませんでした」を含む通知ダイアログが表示される',
         },
         {
           When: [
@@ -276,7 +290,7 @@ describe('[リカバリーテスト]音声の初期化の失敗', () => {
       await pressEnabledButton('はじめる');
       await pressEnabledButton('お手本を再生');
 
-      expectFailureNotice('プレイ画面');
+      expectNoticeDialog('プレイ画面');
 
       await reopenApp(app);
       await pressEnabledButton('はじめる');
@@ -299,7 +313,7 @@ describe('[リカバリーテスト]音声の初期化の失敗', () => {
             'メニュー画面で「はじめる」ボタンを押す',
             'プレイ画面で「開始」ボタンを押す',
           ],
-          Then: 'プレイ画面に「うまくいきませんでした」の通知が表示される',
+          Then: 'プレイ画面に「うまくいきませんでした」を含む通知ダイアログが表示される',
         },
         {
           When: [
@@ -321,7 +335,7 @@ describe('[リカバリーテスト]音声の初期化の失敗', () => {
       await pressEnabledButton('はじめる');
       await pressEnabledButton('開始');
 
-      expectFailureNotice('プレイ画面');
+      expectNoticeDialog('プレイ画面');
 
       app = await reopenApp(app);
       await pressEnabledButton('はじめる');
@@ -343,7 +357,7 @@ describe('[リカバリーテスト]音声の初期化の失敗', () => {
             'アプリを起動する',
             'タイミング補正画面で「測定する」ボタンを押す',
           ],
-          Then: 'タイミング補正画面に「うまくいきませんでした」の通知が表示される',
+          Then: 'タイミング補正画面に「うまくいきませんでした」を含む通知ダイアログが表示される',
         },
         {
           When: [
@@ -362,7 +376,7 @@ describe('[リカバリーテスト]音声の初期化の失敗', () => {
       });
       await pressEnabledButton('測定する');
 
-      expectFailureNotice('タイミング補正画面');
+      expectNoticeDialog('タイミング補正画面');
 
       app = await reopenApp(app);
       await pressEnabledButton('測定する');
@@ -384,7 +398,7 @@ describe('[リカバリーテスト]音声の初期化の失敗', () => {
             'メニュー画面で「はじめる」ボタンを押す',
             'プレイ画面で「開始」ボタンを押す',
           ],
-          Then: 'プレイ画面に「うまくいきませんでした」の通知が表示される',
+          Then: 'プレイ画面に「うまくいきませんでした」を含む通知ダイアログが表示される',
         },
         {
           When: [
@@ -392,7 +406,7 @@ describe('[リカバリーテスト]音声の初期化の失敗', () => {
             'メニュー画面で「はじめる」ボタンを押す',
             'プレイ画面で「開始」ボタンを押す',
           ],
-          Then: 'プレイ画面に「うまくいきませんでした」の通知は表示されない',
+          Then: 'プレイ画面に、通知ダイアログが表示されない',
         },
       ],
     },
@@ -404,13 +418,13 @@ describe('[リカバリーテスト]音声の初期化の失敗', () => {
       await pressEnabledButton('はじめる');
       await pressEnabledButton('開始');
 
-      expectFailureNotice('プレイ画面');
+      expectNoticeDialog('プレイ画面');
 
       await reopenApp(app);
       await pressEnabledButton('はじめる');
       await pressEnabledButton('開始');
 
-      expectNoFailureNotice('プレイ画面');
+      expectNoNoticeDialog('プレイ画面');
     },
   );
 });
@@ -427,10 +441,13 @@ describe('[リカバリーテスト]音の再生の失敗', () => {
             'メニュー画面で「はじめる」ボタンを押す',
             'プレイ画面で「お手本を再生」ボタンを押す',
           ],
-          Then: 'プレイ画面に「うまくいきませんでした」の通知が表示される',
+          Then: 'プレイ画面に「うまくいきませんでした」を含む通知ダイアログが表示される',
         },
         {
-          When: ['プレイ画面で「お手本を再生」ボタンを押す'],
+          When: [
+            'プレイ画面の通知ダイアログで、「OK」ボタンを押す',
+            'プレイ画面で「お手本を再生」ボタンを押す',
+          ],
           Then: 'プレイ画面のお手本のボタンは「お手本を止める」になる',
         },
       ],
@@ -443,8 +460,9 @@ describe('[リカバリーテスト]音の再生の失敗', () => {
       await pressEnabledButton('はじめる');
       await pressEnabledButton('お手本を再生');
 
-      expectFailureNotice('プレイ画面');
+      expectNoticeDialog('プレイ画面');
 
+      await pressEnabledButton('OK');
       await pressEnabledButton('お手本を再生');
 
       expect(
@@ -464,10 +482,11 @@ describe('[リカバリーテスト]音の再生の失敗', () => {
             'メニュー画面で「はじめる」ボタンを押す',
             'プレイ画面で「開始」ボタンを押す',
           ],
-          Then: 'プレイ画面に「うまくいきませんでした」の通知が表示される',
+          Then: 'プレイ画面に「うまくいきませんでした」を含む通知ダイアログが表示される',
         },
         {
           When: [
+            'プレイ画面の通知ダイアログで、「OK」ボタンを押す',
             'プレイ画面で「開始」ボタンを押す',
             'プレイ画面の「イーブン（左）」のタップパッドを16個のグリッドに、「3連（右）」のタップパッドを48個のグリッドに、ズレ 0 ms で、グリッドの時刻の順に1回ずつタップする',
             'プレイ画面で演奏が終わるまで待つ',
@@ -484,8 +503,9 @@ describe('[リカバリーテスト]音の再生の失敗', () => {
       await pressEnabledButton('はじめる');
       await pressEnabledButton('開始');
 
-      expectFailureNotice('プレイ画面');
+      expectNoticeDialog('プレイ画面');
 
+      await pressEnabledButton('OK');
       await pressEnabledButton('開始');
       await tapAllGridsOnTime(device);
       await waitForResultScreen(device);
@@ -504,10 +524,11 @@ describe('[リカバリーテスト]音の再生の失敗', () => {
             'アプリを起動する',
             'タイミング補正画面で「測定する」ボタンを押す',
           ],
-          Then: 'タイミング補正画面に「うまくいきませんでした」の通知が表示される',
+          Then: 'タイミング補正画面に「うまくいきませんでした」を含む通知ダイアログが表示される',
         },
         {
           When: [
+            'タイミング補正画面の通知ダイアログで、「OK」ボタンを押す',
             'タイミング補正画面で「測定する」ボタンを押す',
             'タイミング補正画面のタップパッドを、5拍目から20拍目のクリックに合わせて1回ずつタップする',
             'タイミング補正画面で測定が終わるまで待つ',
@@ -522,8 +543,9 @@ describe('[リカバリーテスト]音の再生の失敗', () => {
       });
       await pressEnabledButton('測定する');
 
-      expectFailureNotice('タイミング補正画面');
+      expectNoticeDialog('タイミング補正画面');
 
+      await pressEnabledButton('OK');
       await pressEnabledButton('測定する');
       await tapTimingCorrectionClicks(device, 5, 20, 0);
       await waitForMeasurementEnd(device);
@@ -543,11 +565,14 @@ describe('[リカバリーテスト]音の再生の失敗', () => {
             'メニュー画面で「はじめる」ボタンを押す',
             'プレイ画面で「開始」ボタンを押す',
           ],
-          Then: 'プレイ画面に「うまくいきませんでした」の通知が表示される',
+          Then: 'プレイ画面に「うまくいきませんでした」を含む通知ダイアログが表示される',
         },
         {
-          When: ['プレイ画面で「開始」ボタンを押す'],
-          Then: 'プレイ画面に「うまくいきませんでした」の通知は表示されない',
+          When: [
+            'プレイ画面の通知ダイアログで、「OK」ボタンを押す',
+            'プレイ画面で「開始」ボタンを押す',
+          ],
+          Then: 'プレイ画面に、通知ダイアログが表示されない',
         },
       ],
     },
@@ -559,11 +584,12 @@ describe('[リカバリーテスト]音の再生の失敗', () => {
       await pressEnabledButton('はじめる');
       await pressEnabledButton('開始');
 
-      expectFailureNotice('プレイ画面');
+      expectNoticeDialog('プレイ画面');
 
+      await pressEnabledButton('OK');
       await pressEnabledButton('開始');
 
-      expectNoFailureNotice('プレイ画面');
+      expectNoNoticeDialog('プレイ画面');
     },
   );
 
@@ -578,11 +604,14 @@ describe('[リカバリーテスト]音の再生の失敗', () => {
             'メニュー画面で「はじめる」ボタンを押す',
             'プレイ画面で「お手本を再生」ボタンを押す',
           ],
-          Then: 'プレイ画面に「うまくいきませんでした」の通知が表示される',
+          Then: 'プレイ画面に「うまくいきませんでした」を含む通知ダイアログが表示される',
         },
         {
-          When: ['プレイ画面で「お手本を再生」ボタンを押す'],
-          Then: 'プレイ画面に「うまくいきませんでした」の通知は表示されない',
+          When: [
+            'プレイ画面の通知ダイアログで、「OK」ボタンを押す',
+            'プレイ画面で「お手本を再生」ボタンを押す',
+          ],
+          Then: 'プレイ画面に、通知ダイアログが表示されない',
         },
       ],
     },
@@ -594,11 +623,12 @@ describe('[リカバリーテスト]音の再生の失敗', () => {
       await pressEnabledButton('はじめる');
       await pressEnabledButton('お手本を再生');
 
-      expectFailureNotice('プレイ画面');
+      expectNoticeDialog('プレイ画面');
 
+      await pressEnabledButton('OK');
       await pressEnabledButton('お手本を再生');
 
-      expectNoFailureNotice('プレイ画面');
+      expectNoNoticeDialog('プレイ画面');
     },
   );
 
@@ -612,11 +642,14 @@ describe('[リカバリーテスト]音の再生の失敗', () => {
             'アプリを起動する',
             'タイミング補正画面で「測定する」ボタンを押す',
           ],
-          Then: 'タイミング補正画面に「うまくいきませんでした」の通知が表示される',
+          Then: 'タイミング補正画面に「うまくいきませんでした」を含む通知ダイアログが表示される',
         },
         {
-          When: ['タイミング補正画面で「測定する」ボタンを押す'],
-          Then: 'タイミング補正画面に「うまくいきませんでした」の通知は表示されない',
+          When: [
+            'タイミング補正画面の通知ダイアログで、「OK」ボタンを押す',
+            'タイミング補正画面で「測定する」ボタンを押す',
+          ],
+          Then: 'タイミング補正画面に、通知ダイアログが表示されない',
         },
       ],
     },
@@ -626,11 +659,12 @@ describe('[リカバリーテスト]音の再生の失敗', () => {
       });
       await pressEnabledButton('測定する');
 
-      expectFailureNotice('タイミング補正画面');
+      expectNoticeDialog('タイミング補正画面');
 
+      await pressEnabledButton('OK');
       await pressEnabledButton('測定する');
 
-      expectNoFailureNotice('タイミング補正画面');
+      expectNoNoticeDialog('タイミング補正画面');
     },
   );
 });
@@ -663,10 +697,13 @@ describe('[リカバリーテスト]ページを開く失敗', () => {
               'メニュー画面で設定ボタンを押す',
               `設定画面で「${link}」を押す`,
             ],
-            Then: '設定画面に「うまくいきませんでした」の通知が表示される',
+            Then: '設定画面に「うまくいきませんでした」を含む通知ダイアログが表示される',
           },
           {
-            When: [`設定画面で「${link}」を押す`],
+            When: [
+              '設定画面の通知ダイアログで、「OK」ボタンを押す',
+              `設定画面で「${link}」を押す`,
+            ],
             Then: `端末で、ページ「${url}」が開かれる`,
           },
         ],
@@ -679,8 +716,9 @@ describe('[リカバリーテスト]ページを開く失敗', () => {
         await pressEnabledButton('設定');
         await pressLink(link);
 
-        expectFailureNotice('設定画面');
+        expectNoticeDialog('設定画面');
 
+        await pressEnabledButton('OK');
         await pressLink(link);
 
         expect(device.openedPageUrls).toEqual([url]);
@@ -699,11 +737,14 @@ describe('[リカバリーテスト]ページを開く失敗', () => {
             'メニュー画面で設定ボタンを押す',
             '設定画面で「お問い合わせ」を押す',
           ],
-          Then: '設定画面に「うまくいきませんでした」の通知が表示される',
+          Then: '設定画面に「うまくいきませんでした」を含む通知ダイアログが表示される',
         },
         {
-          When: ['設定画面で「お問い合わせ」を押す'],
-          Then: '設定画面に「うまくいきませんでした」の通知は表示されない',
+          When: [
+            '設定画面の通知ダイアログで、「OK」ボタンを押す',
+            '設定画面で「お問い合わせ」を押す',
+          ],
+          Then: '設定画面に、通知ダイアログが表示されない',
         },
       ],
     },
@@ -715,11 +756,12 @@ describe('[リカバリーテスト]ページを開く失敗', () => {
       await pressEnabledButton('設定');
       await pressLink('お問い合わせ');
 
-      expectFailureNotice('設定画面');
+      expectNoticeDialog('設定画面');
 
+      await pressEnabledButton('OK');
       await pressLink('お問い合わせ');
 
-      expectNoFailureNotice('設定画面');
+      expectNoNoticeDialog('設定画面');
     },
   );
 });

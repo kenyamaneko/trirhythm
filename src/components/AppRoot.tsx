@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
-import { Colors, FONT_SIZES, SPACING } from '../constants/theme';
+import { StyleSheet, View } from 'react-native';
+import { Colors } from '../constants/theme';
 import { useThemedStyles } from '../hooks/useThemedStyles';
 import { HighScores } from '../domain/highScore/highScore';
 import { useBackRequest } from '../hooks/useBackRequest';
@@ -25,7 +25,7 @@ import {
 } from '../usecase/menu';
 import { StartupData } from '../usecase/startup';
 import { assertNever } from '../utils/assertNever';
-import { AppText } from './common/AppText';
+import { NoticeDialog } from './common/NoticeDialog';
 import { MenuScreen } from './menu/MenuScreen';
 import { PlayContainer } from './play/PlayContainer';
 import { ResultScreen } from './result/ResultScreen';
@@ -45,23 +45,11 @@ type AppRootProps = {
 export function AppRoot({ ports, appVersion }: AppRootProps) {
   const styles = useThemedStyles(createStyles);
   const [startupData, setStartupData] = useState<StartupData | null>(null);
-  const [failedOperations, setFailedOperations] = useState<
-    readonly Operation[]
-  >([]);
+  const [isFailureShown, setIsFailureShown] = useState(false);
 
   const reportFailure = useCallback((operation: Operation, error: unknown) => {
     console.error('操作に失敗しました', { operation, error });
-    setFailedOperations(current =>
-      current.includes(operation) ? current : [...current, operation],
-    );
-  }, []);
-
-  const reportSuccess = useCallback((operation: Operation) => {
-    setFailedOperations(current =>
-      current.includes(operation)
-        ? current.filter(failed => failed !== operation)
-        : current,
-    );
+    setIsFailureShown(true);
   }, []);
 
   const environment = useMemo<AppEnvironment>(
@@ -70,9 +58,8 @@ export function AppRoot({ ports, appVersion }: AppRootProps) {
       appLifecycle: ports.appLifecycle,
       backNavigation: ports.backNavigation,
       reportFailure,
-      reportSuccess,
     }),
-    [ports, reportFailure, reportSuccess],
+    [ports, reportFailure],
   );
 
   useEffect(() => {
@@ -88,15 +75,11 @@ export function AppRoot({ ports, appVersion }: AppRootProps) {
         {startupData === null ? null : (
           <AppScreens startupData={startupData} appVersion={appVersion} />
         )}
-        {failedOperations.length > 0 ? (
-          <Pressable
-            accessibilityRole="alert"
-            onPress={() => setFailedOperations([])}
-            style={styles.failure}
-          >
-            <AppText style={styles.failureText}>{FAILURE_MESSAGE}</AppText>
-          </Pressable>
-        ) : null}
+        <NoticeDialog
+          isVisible={isFailureShown}
+          message={FAILURE_MESSAGE}
+          onConfirm={() => setIsFailureShown(false)}
+        />
       </View>
     </AppEnvironmentProvider>
   );
@@ -108,7 +91,7 @@ type AppScreensProps = {
 };
 
 function AppScreens({ startupData, appVersion }: AppScreensProps) {
-  const { usecases, reportFailure, reportSuccess } = useAppEnvironment();
+  const { usecases, reportFailure } = useAppEnvironment();
   const [screen, setScreen] = useState<Screen>(
     startupData.correctionOffsetMs === null
       ? { name: 'timingCorrection', origin: 'firstLaunch' }
@@ -135,10 +118,9 @@ function AppScreens({ startupData, appVersion }: AppScreensProps) {
 
   function changeVolume(nextVolumePercent: number): void {
     setVolumePercent(nextVolumePercent);
-    usecases.changeVolume(nextVolumePercent).then(
-      () => reportSuccess('changeVolume'),
-      error => reportFailure('changeVolume', error),
-    );
+    usecases
+      .changeVolume(nextVolumePercent)
+      .catch(error => reportFailure('changeVolume', error));
   }
 
   switch (screen.name) {
@@ -203,7 +185,6 @@ function AppScreens({ startupData, appVersion }: AppScreensProps) {
           params={screen.params}
           onBack={showMenu}
           onFinished={result => {
-            reportSuccess('finishPlay');
             setHighScores(result.highScores);
             setScreen({ name: 'result', result });
           }}
@@ -249,7 +230,7 @@ function SettingsScreenContainer({
   onChangeVolume,
   onOpenTimingCorrection,
 }: SettingsScreenContainerProps) {
-  const { usecases, reportFailure, reportSuccess } = useAppEnvironment();
+  const { usecases, reportFailure } = useAppEnvironment();
   useBackRequest(() => {
     onBack();
     return true;
@@ -266,10 +247,7 @@ function SettingsScreenContainer({
       onChangeVolume={onChangeVolume}
       onOpenTimingCorrection={onOpenTimingCorrection}
       onOpenLink={url => {
-        usecases.openLink(url).then(
-          () => reportSuccess('openLink'),
-          error => reportFailure('openLink', error),
-        );
+        usecases.openLink(url).catch(error => reportFailure('openLink', error));
       }}
     />
   );
@@ -278,16 +256,4 @@ function SettingsScreenContainer({
 const createStyles = (colors: Colors) =>
   StyleSheet.create({
     root: { flex: 1, backgroundColor: colors.background },
-    failure: {
-      position: 'absolute',
-      left: SPACING.large,
-      right: SPACING.large,
-      bottom: SPACING.small,
-      padding: SPACING.medium,
-      borderRadius: 8,
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.notice,
-    },
-    failureText: { fontSize: FONT_SIZES.body, color: colors.notice },
   });

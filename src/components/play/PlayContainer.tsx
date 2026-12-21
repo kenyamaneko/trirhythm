@@ -26,8 +26,7 @@ export function PlayContainer({
   onFinished,
   onInterrupted,
 }: PlayContainerProps) {
-  const { usecases, appLifecycle, reportFailure, reportSuccess } =
-    useAppEnvironment();
+  const { usecases, appLifecycle, reportFailure } = useAppEnvironment();
   const [session] = useState(() =>
     usecases.createPlaySession(params, {
       onFinished,
@@ -80,13 +79,10 @@ export function PlayContainer({
       isDemoPlaying={isDemoPlaying}
       onPlayDemo={() => {
         setIsDemoPlaying(true);
-        demo.start(pattern, params.bpm).then(
-          () => reportSuccess('startDemo'),
-          error => {
-            setIsDemoPlaying(false);
-            reportFailure('startDemo', error);
-          },
-        );
+        demo.start(pattern, params.bpm).catch(error => {
+          setIsDemoPlaying(false);
+          reportFailure('startDemo', error);
+        });
       }}
       onStopDemo={() => {
         setIsDemoPlaying(false);
@@ -95,10 +91,7 @@ export function PlayContainer({
       onStart={() => {
         setIsDemoPlaying(false);
         demo.stop();
-        session.start().then(
-          () => reportSuccess('startPlay'),
-          error => reportFailure('startPlay', error),
-        );
+        session.start().catch(error => reportFailure('startPlay', error));
       }}
       onTap={session.recordTap}
     />

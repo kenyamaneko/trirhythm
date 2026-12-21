@@ -25,7 +25,7 @@ const TRIPLET_DIVISIONS = 3;
 
 const user = userEvent.setup();
 
-/** 失敗の通知を確かめられる画面。画面にだけ出る要素で見分ける */
+/** 通知ダイアログを確かめられる画面。画面にだけ出る要素で見分ける */
 export type NoticeScreen =
   | 'メニュー画面'
   | 'プレイ画面'
@@ -68,14 +68,14 @@ export async function waitForResultScreen(
   );
 }
 
-/** 失敗の通知が出るまで待つ */
-export async function waitForFailureNotice(
+/** 通知ダイアログが出るまで待つ */
+export async function waitForNoticeDialog(
   device: DeviceBoundary,
 ): Promise<void> {
   await advanceUntilScreen(
     device,
     () => screen.queryByText(FAILURE_NOTICE) !== null,
-    '失敗の通知が出る',
+    '通知ダイアログが出る',
   );
 }
 
@@ -183,14 +183,15 @@ export async function pressLink(name: string): Promise<void> {
   await user.press(screen.getByRole('link', { name }));
 }
 
-/** `noticeScreen` が見えていて、失敗の通知が出ている */
-export function expectFailureNotice(noticeScreen: NoticeScreen): void {
+/** `noticeScreen` が見えていて、通知ダイアログが出ている */
+export function expectNoticeDialog(noticeScreen: NoticeScreen): void {
   expect(SCREEN_MARKERS[noticeScreen]()).toBeOnTheScreen();
   expect(screen.getByText(FAILURE_NOTICE)).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'OK' })).toBeOnTheScreen();
 }
 
-/** `noticeScreen` が見えていて、失敗の通知が出ていない */
-export function expectNoFailureNotice(noticeScreen: NoticeScreen): void {
+/** `noticeScreen` が見えていて、通知ダイアログが出ていない */
+export function expectNoNoticeDialog(noticeScreen: NoticeScreen): void {
   expect(SCREEN_MARKERS[noticeScreen]()).toBeOnTheScreen();
   expect(screen.queryByText(FAILURE_NOTICE)).not.toBeOnTheScreen();
 }

@@ -19,10 +19,8 @@ export type AppEnvironment = {
   readonly usecases: AppUsecases;
   readonly appLifecycle: AppLifecycle;
   readonly backNavigation: BackNavigation;
-  /** 操作の失敗をユーザーに伝える。同じ操作が次に成功するまで、通知を出し続ける */
+  /** 操作の失敗をユーザーに伝える */
   reportFailure(operation: Operation, error: unknown): void;
-  /** 操作の成功を伝える。同じ操作の失敗の通知を出していれば、消す */
-  reportSuccess(operation: Operation): void;
 };
 
 const AppEnvironmentContext = createContext<AppEnvironment | null>(null);

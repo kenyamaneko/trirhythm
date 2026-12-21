@@ -83,7 +83,7 @@ export function PlayScreen({
   }
 
   return (
-    <ScreenFrame testID="play-screen">
+    <ScreenFrame>
       <View style={styles.topBar}>
         <BackButton onPress={onBack} isDisabled={isInProgress} />
         <View style={styles.demoFrame}>

@@ -8,6 +8,7 @@ import { Ports } from '../port/ports';
 import {
   AppEnvironment,
   AppEnvironmentProvider,
+  Operation,
   useAppEnvironment,
 } from '../state/appEnvironment';
 import { Screen } from '../state/screen';
@@ -44,11 +45,23 @@ type AppRootProps = {
 export function AppRoot({ ports, appVersion }: AppRootProps) {
   const styles = useThemedStyles(createStyles);
   const [startupData, setStartupData] = useState<StartupData | null>(null);
-  const [isFailureShown, setIsFailureShown] = useState(false);
+  const [failedOperations, setFailedOperations] = useState<
+    readonly Operation[]
+  >([]);
 
-  const reportFailure = useCallback((error: unknown) => {
-    console.error('操作に失敗しました', { error });
-    setIsFailureShown(true);
+  const reportFailure = useCallback((operation: Operation, error: unknown) => {
+    console.error('操作に失敗しました', { operation, error });
+    setFailedOperations(current =>
+      current.includes(operation) ? current : [...current, operation],
+    );
+  }, []);
+
+  const reportSuccess = useCallback((operation: Operation) => {
+    setFailedOperations(current =>
+      current.includes(operation)
+        ? current.filter(failed => failed !== operation)
+        : current,
+    );
   }, []);
 
   const environment = useMemo<AppEnvironment>(
@@ -57,15 +70,16 @@ export function AppRoot({ ports, appVersion }: AppRootProps) {
       appLifecycle: ports.appLifecycle,
       backNavigation: ports.backNavigation,
       reportFailure,
+      reportSuccess,
     }),
-    [ports, reportFailure],
+    [ports, reportFailure, reportSuccess],
   );
 
   useEffect(() => {
     environment.usecases
       .loadStartupData()
       .then(setStartupData)
-      .catch(reportFailure);
+      .catch(error => reportFailure('loadStartupData', error));
   }, [environment, reportFailure]);
 
   return (
@@ -74,10 +88,10 @@ export function AppRoot({ ports, appVersion }: AppRootProps) {
         {startupData === null ? null : (
           <AppScreens startupData={startupData} appVersion={appVersion} />
         )}
-        {isFailureShown ? (
+        {failedOperations.length > 0 ? (
           <Pressable
             accessibilityRole="alert"
-            onPress={() => setIsFailureShown(false)}
+            onPress={() => setFailedOperations([])}
             style={styles.failure}
           >
             <AppText style={styles.failureText}>{FAILURE_MESSAGE}</AppText>
@@ -94,7 +108,7 @@ type AppScreensProps = {
 };
 
 function AppScreens({ startupData, appVersion }: AppScreensProps) {
-  const { usecases, reportFailure } = useAppEnvironment();
+  const { usecases, reportFailure, reportSuccess } = useAppEnvironment();
   const [screen, setScreen] = useState<Screen>(
     startupData.correctionOffsetMs === null
       ? { name: 'timingCorrection', origin: 'firstLaunch' }
@@ -121,7 +135,10 @@ function AppScreens({ startupData, appVersion }: AppScreensProps) {
 
   function changeVolume(nextVolumePercent: number): void {
     setVolumePercent(nextVolumePercent);
-    usecases.changeVolume(nextVolumePercent).catch(reportFailure);
+    usecases.changeVolume(nextVolumePercent).then(
+      () => reportSuccess('changeVolume'),
+      error => reportFailure('changeVolume', error),
+    );
   }
 
   switch (screen.name) {
@@ -186,6 +203,7 @@ function AppScreens({ startupData, appVersion }: AppScreensProps) {
           params={screen.params}
           onBack={showMenu}
           onFinished={result => {
+            reportSuccess('finishPlay');
             setHighScores(result.highScores);
             setScreen({ name: 'result', result });
           }}
@@ -231,7 +249,7 @@ function SettingsScreenContainer({
   onChangeVolume,
   onOpenTimingCorrection,
 }: SettingsScreenContainerProps) {
-  const { usecases, reportFailure } = useAppEnvironment();
+  const { usecases, reportFailure, reportSuccess } = useAppEnvironment();
   useBackRequest(() => {
     onBack();
     return true;
@@ -248,7 +266,10 @@ function SettingsScreenContainer({
       onChangeVolume={onChangeVolume}
       onOpenTimingCorrection={onOpenTimingCorrection}
       onOpenLink={url => {
-        usecases.openLink(url).catch(reportFailure);
+        usecases.openLink(url).then(
+          () => reportSuccess('openLink'),
+          error => reportFailure('openLink', error),
+        );
       }}
     />
   );

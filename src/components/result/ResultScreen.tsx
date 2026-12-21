@@ -26,7 +26,7 @@ export function ResultScreen({
 }: ResultScreenProps) {
   const styles = useThemedStyles(createStyles);
   return (
-    <ScreenFrame testID="result-screen">
+    <ScreenFrame>
       <View style={styles.total}>
         <AppText style={styles.caption}>総合スコア</AppText>
         <AppText

@@ -17,7 +17,7 @@ export function TimingCorrectionContainer({
   onBack,
   onSaved,
 }: TimingCorrectionContainerProps) {
-  const { usecases, reportFailure } = useAppEnvironment();
+  const { usecases, reportFailure, reportSuccess } = useAppEnvironment();
   const [session] = useState(() => usecases.createTimingCorrectionSession());
   const state = useObservable(session);
 
@@ -36,12 +36,21 @@ export function TimingCorrectionContainer({
       canGoBack={canGoBack}
       onBack={onBack}
       onStartMeasurement={() => {
-        session.startMeasurement().catch(reportFailure);
+        session.startMeasurement().then(
+          () => reportSuccess('startMeasurement'),
+          error => reportFailure('startMeasurement', error),
+        );
       }}
       onTap={session.recordTap}
       onDiscardMeasurement={session.discardMeasurement}
       onSave={() => {
-        session.saveCorrection().then(onSaved).catch(reportFailure);
+        session.saveCorrection().then(
+          savedCorrectionOffsetMs => {
+            reportSuccess('saveCorrection');
+            onSaved(savedCorrectionOffsetMs);
+          },
+          error => reportFailure('saveCorrection', error),
+        );
       }}
     />
   );

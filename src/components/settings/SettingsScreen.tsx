@@ -44,7 +44,7 @@ export function SettingsScreen({
   const styles = useThemedStyles(createStyles);
   const correctionText = formatCorrectionOffset(correctionOffsetMs);
   return (
-    <ScreenFrame testID="settings-screen">
+    <ScreenFrame>
       <View style={styles.header}>
         <View style={styles.headerSide}>
           <BackButton onPress={onBack} />

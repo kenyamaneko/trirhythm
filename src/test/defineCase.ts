@@ -3,25 +3,6 @@ import { mkdirSync, writeFileSync } from 'fs';
 import path from 'path';
 import { CASE_ITEMS_DIRECTORY, composeCaseKey } from '../../jest/caseItems';
 
-/** テストの種別 */
-export type CaseKind =
-  | '単体テスト'
-  | '部品間結合テスト'
-  | 'インフラ結合テスト'
-  | 'E2Eテスト';
-
-/** ケースが正常系か異常系か */
-export type CaseOutcome = '正常系' | '異常系';
-
-/** ケースに付ける観点 */
-export type Viewpoint =
-  | '境界値'
-  | '同値分割'
-  | 'エッジケース'
-  | '件数・有無'
-  | '外部依存の失敗'
-  | '回復確認';
-
 /** ケースの 1 ステップ。前提が無いとき、または直前のステップの結果の状態が前提のときは Given を省略する */
 export type SpecStep = {
   Given?: string;
@@ -29,11 +10,8 @@ export type SpecStep = {
   Then: string;
 };
 
-/** ケースの項目。ステップを複数にするのは、シナリオテストと、異常からの回復の確認だけ */
+/** ケースの項目。ステップを複数にするのは、シナリオテストとリカバリーテストだけ */
 export type SpecFields = {
-  種別: CaseKind;
-  正常異常: CaseOutcome;
-  観点?: readonly Viewpoint[];
   steps: readonly [SpecStep, ...SpecStep[]];
 };
 
@@ -58,7 +36,6 @@ function composeStepName(step: SpecStep): string {
 
 /**
  * ケースの項目から、テスト名を組み立てる
- * @param fields ケースの項目
  * @returns Given・When・Then を読点でつないだ文。ステップが複数のときは「→」でつなぐ
  */
 export function composeCaseName(fields: SpecFields): string {
@@ -89,11 +66,6 @@ function recordCaseItems(
   );
 }
 
-/**
- * ケースを 1 件登録する。テスト名を項目から組み立て、項目をテスト結果の JUnit に載せる。
- * @param fields 種別・正常異常・ステップ。観点は任意
- * @param body 検証の本体。複数ステップのときは、ステップごとの確認をこの中で順に行う
- */
 export function defineCase(
   fields: SpecFields,
   body: () => void | Promise<void>,

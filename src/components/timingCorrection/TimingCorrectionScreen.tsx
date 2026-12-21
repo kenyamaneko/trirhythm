@@ -42,7 +42,7 @@ export function TimingCorrectionScreen({
   }
 
   return (
-    <ScreenFrame testID="timing-correction-screen">
+    <ScreenFrame>
       <View style={styles.header}>
         {canGoBack ? <BackButton onPress={onBack} /> : null}
       </View>

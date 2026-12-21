@@ -5,6 +5,11 @@ import {
   HighScoreStore,
   VolumeStore,
 } from '../port/storage';
+import {
+  loadCorrectionOffsetOrInitial,
+  loadHighScoresOrInitial,
+  loadVolumePercentOrInitial,
+} from './savedData';
 import { INITIAL_VOLUME_PERCENT } from './settings';
 
 /** 起動時に端末から読み込むデータ */
@@ -23,15 +28,17 @@ export type StartupPorts = {
   readonly volumeController: VolumeController;
 };
 
-/** 保存したデータを読み込み、音量を音に反映する。保存していない音量は初期値にする */
+/**
+ * 保存したデータを読み込み、音量を音に反映する。保存していない音量と、壊れていて読み取れない保存データは、初期値にする
+ */
 export async function loadStartupData(
   ports: StartupPorts,
 ): Promise<StartupData> {
   const [correctionOffsetMs, highScores, savedVolumePercent] =
     await Promise.all([
-      ports.correctionOffsetStore.loadCorrectionOffset(),
-      ports.highScoreStore.loadHighScores(),
-      ports.volumeStore.loadVolumePercent(),
+      loadCorrectionOffsetOrInitial(ports.correctionOffsetStore),
+      loadHighScoresOrInitial(ports.highScoreStore),
+      loadVolumePercentOrInitial(ports.volumeStore),
     ]);
   const volumePercent = savedVolumePercent ?? INITIAL_VOLUME_PERCENT;
   ports.volumeController.setVolume(volumePercent);

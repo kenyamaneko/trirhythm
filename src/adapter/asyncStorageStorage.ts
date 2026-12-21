@@ -4,6 +4,7 @@ import { EMPTY_HIGH_SCORES, HighScores } from '../domain/highScore/highScore';
 import { PRACTICE_PATTERNS } from '../domain/practicePattern/practicePatterns';
 import {
   CorrectionOffsetStore,
+  CorruptedSavedDataError,
   HighScoreStore,
   VolumeStore,
 } from '../port/storage';
@@ -21,21 +22,36 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function parseNumber(key: string, raw: string): number {
   const value = Number(raw);
   if (raw.trim() === '' || !Number.isFinite(value)) {
-    throw new Error(`保存した値 ${key} が数ではありません`);
+    throw new CorruptedSavedDataError(
+      key,
+      `保存した値 ${key} が数ではありません`,
+    );
   }
   return value;
 }
 
 function parseHighScores(raw: string): HighScores {
-  const json: unknown = JSON.parse(raw);
+  let json: unknown;
+  try {
+    json = JSON.parse(raw);
+  } catch (error) {
+    throw new CorruptedSavedDataError(
+      KEYS.highScores,
+      `保存したハイスコアが JSON として読めません: ${String(error)}`,
+    );
+  }
   if (!isRecord(json)) {
-    throw new Error('保存したハイスコアがオブジェクトではありません');
+    throw new CorruptedSavedDataError(
+      KEYS.highScores,
+      '保存したハイスコアがオブジェクトではありません',
+    );
   }
   const patternIds = PRACTICE_PATTERNS.map(pattern => pattern.id) as string[];
   const bpmBands = BPM_BAND_RANGES.map(range => range.bpmBand) as string[];
   for (const [patternId, bands] of Object.entries(json)) {
     if (!patternIds.includes(patternId) || !isRecord(bands)) {
-      throw new Error(
+      throw new CorruptedSavedDataError(
+        KEYS.highScores,
         `保存したハイスコアの練習パターン ${patternId} が不正です`,
       );
     }
@@ -48,7 +64,8 @@ function parseHighScores(raw: string): HighScores {
         typeof record.bpm !== 'number' ||
         !Number.isFinite(record.bpm)
       ) {
-        throw new Error(
+        throw new CorruptedSavedDataError(
+          KEYS.highScores,
           `保存したハイスコアの ${patternId} の ${bpmBand} が不正です`,
         );
       }

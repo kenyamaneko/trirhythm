@@ -26,6 +26,10 @@ import { ClickPlayer, ScheduledClicks } from '../port/audio';
 import { Scheduler } from '../port/scheduler';
 import { CorrectionOffsetStore, HighScoreStore } from '../port/storage';
 import {
+  loadCorrectionOffsetOrInitial,
+  loadHighScoresOrInitial,
+} from './savedData';
+import {
   MutableObservable,
   Observable,
   createObservable,
@@ -93,7 +97,7 @@ export type PlaySessionParams = {
 export type PlaySessionCallbacks = {
   /** 4 小節を叩き切り、結果が出たときに呼ぶ。中断した演奏では呼ばない */
   onFinished(result: PlayResult): void;
-  /** 演奏の開始か終了の処理に失敗したときに呼ぶ */
+  /** 演奏の開始か終了の処理に失敗したときに呼ぶ。演奏は、開始前の状態に戻っている */
   onFailed(error: unknown): void;
 };
 
@@ -140,6 +144,12 @@ export function createPlaySession(
     scheduledClicks = null;
   }
 
+  function returnToReady(): void {
+    cancelTimersAndClicks();
+    recordedTaps.length = 0;
+    state.setValue({ phase: 'ready' });
+  }
+
   function runAtClockTime(timeMs: number, task: () => void): void {
     const delayMs = Math.max(0, timeMs - ports.clock.nowMs());
     cancelTimers.push(ports.scheduler.runAfter(delayMs, task));
@@ -176,7 +186,7 @@ export function createPlaySession(
       calculateTotalScore(evenScore, tripletScore),
     );
     const recorded = recordHighScore(
-      await ports.highScoreStore.loadHighScores(),
+      await loadHighScoresOrInitial(ports.highScoreStore),
       pattern.id,
       params.bpm,
       totalScore,
@@ -215,8 +225,9 @@ export function createPlaySession(
     }
     state.setValue({ phase: 'inProgress', currentBeat: null });
     try {
-      const correctionOffsetMs =
-        await ports.correctionOffsetStore.loadCorrectionOffset();
+      const correctionOffsetMs = await loadCorrectionOffsetOrInitial(
+        ports.correctionOffsetStore,
+      );
       if (correctionOffsetMs === null) {
         throw new Error('補正値が保存されていないため、演奏を始められません');
       }
@@ -242,14 +253,14 @@ export function createPlaySession(
           CLICK_COUNT * beatMs +
           TAP_RECEPTION_MARGIN_MS,
         () => {
-          finish(clicks.firstClickTimeMs, correctionOffsetMs).catch(
-            callbacks.onFailed,
-          );
+          finish(clicks.firstClickTimeMs, correctionOffsetMs).catch(error => {
+            returnToReady();
+            callbacks.onFailed(error);
+          });
         },
       );
     } catch (error) {
-      cancelTimersAndClicks();
-      state.setValue({ phase: 'ready' });
+      returnToReady();
       throw error;
     }
   }

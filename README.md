@@ -1,13 +1,20 @@
 # trirhythm
 
+## 概要
+
 3連を正確に掴むための、タップ式のリズムトレーニングアプリ。
 
-## ドキュメント
+## 技術スタック
 
-| ドキュメント | 内容 |
+| レイヤー | 技術 |
 |---|---|
-| [セットアップ](docs/setup.md) | 開発環境の準備手順 |
-| [技術判断記録 (ADR)](docs/adr/) | 設計判断の背景と理由 |
-| [業務判断記録 (BDR)](docs/bdr/) | 仕様・業務ルールの背景と理由 |
-| [用語集](docs/glossary.md) | ドメインの概念を表す語と、コードで使う語 |
-| [テストケースカタログ](https://kenyamaneko.github.io/trirhythm/) | テスト名から自動生成した、テスト済みの振る舞いの一覧 (main の CI が更新) |
+| モバイル | TypeScript, React Native, React |
+| 音声処理 | react-native-audio-api |
+| ストレージ | AsyncStorage |
+| CI/CD | GitHub Actions |
+| テスト | Jest, React Native Testing Library, Detox |
+| 静的解析 | ESLint, TypeScript |
+
+## テストケースカタログ
+
+[テスト名から自動生成した、テスト済みの振る舞いの一覧](https://kenyamaneko.github.io/trirhythm/)
